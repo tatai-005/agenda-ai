@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Asistente AI de Agenda - Gestiona tu calendario con inteligencia artificial">
+    <title>Agenda AI - Asistente Personal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">📅 Agenda AI</h1>
+        </div>
+
+        <!-- Nav controls -->
+        <div class="nav-controls">
+            <button id="btn-today" class="btn-today">Hoy</button>
+            <div class="nav-arrows">
+                <button id="btn-prev" class="btn-nav" aria-label="Semana anterior">‹</button>
+                <button id="btn-next" class="btn-nav" aria-label="Semana siguiente">›</button>
+            </div>
+            <span id="month-label" class="month-label"></span>
+        </div>
+
+        <!-- Mini calendar -->
+        <div id="mini-calendar" class="mini-calendar"></div>
+
+        <!-- Event colors legend -->
+        <div class="legend">
+            <h3>Categorías</h3>
+            <div class="legend-item"><span class="dot" style="background:#4285f4"></span> Trabajo</div>
+            <div class="legend-item"><span class="dot" style="background:#33b679"></span> Personal</div>
+            <div class="legend-item"><span class="dot" style="background:#f4b400"></span> Importante</div>
+            <div class="legend-item"><span class="dot" style="background:#e67c73"></span> Urgente</div>
+            <div class="legend-item"><span class="dot" style="background:#7986cb"></span> Otro</div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-area">
+        <!-- Top bar -->
+        <div class="topbar">
+            <button id="btn-menu" class="btn-menu" aria-label="Menu">☰</button>
+            <div class="topbar-right">
+                <button id="btn-add-event" class="btn-add">+ Evento</button>
+                <button id="btn-toggle-ai" class="btn-ai">🤖 Asistente</button>
+            </div>
+        </div>
+
+        <!-- Calendar grid -->
+        <div id="calendar-container" class="calendar-container">
+            <!-- Header row -->
+            <div class="cal-header">
+                <div class="time-gutter-header"></div>
+                <div id="day-headers" class="day-headers"></div>
+            </div>
+            <!-- Scrollable body -->
+            <div class="cal-body" id="cal-body">
+                <div class="time-gutter" id="time-gutter"></div>
+                <div class="days-grid" id="days-grid"></div>
+                <!-- Current time indicator -->
+                <div id="time-indicator" class="time-indicator"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Mic Button -->
+    <button id="fab-mic" class="fab-mic" aria-label="Hablar con el asistente">
+        <span class="fab-mic-icon">🎤</span>
+        <span class="fab-mic-label">Habla</span>
+    </button>
+    <div id="fab-listening" class="fab-listening hidden">
+        <div class="fab-wave"></div>
+        <p>Escuchando...</p>
+    </div>
+
+    <!-- AI Chat Panel -->
+    <div id="ai-panel" class="ai-panel">
+        <div class="ai-header">
+            <h2>🤖 Asistente AI</h2>
+            <button id="btn-close-ai" class="btn-close-ai">✕</button>
+        </div>
+        <div id="ai-messages" class="ai-messages">
+            <div class="ai-msg bot">
+                <p>¡Hola! Soy tu asistente de agenda. Puedo ayudarte a:</p>
+                <ul>
+                    <li>📌 Agregar eventos</li>
+                    <li>📋 Ver tu agenda del día</li>
+                    <li>🗑️ Eliminar eventos</li>
+                    <li>🔍 Buscar eventos</li>
+                </ul>
+                <p>Escribe algo como <em>"Reunión mañana a las 3pm"</em> o <em>"¿Qué tengo hoy?"</em></p>
+            </div>
+        </div>
+        <form id="ai-form" class="ai-input-area">
+            <input type="text" id="ai-input" placeholder="Escribe o habla..." autocomplete="off">
+            <button type="button" id="btn-mic" class="btn-mic" aria-label="Micrófono">🎤</button>
+            <button type="submit" class="btn-send">➤</button>
+        </form>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="event-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <h2 id="modal-title">Nuevo Evento</h2>
+            <form id="event-form">
+                <div class="field">
+                    <label for="ev-title">Título</label>
+                    <input type="text" id="ev-title" placeholder="Título del evento" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="ev-date">Fecha</label>
+                        <input type="date" id="ev-date" required>
+                    </div>
+                    <div class="field">
+                        <label for="ev-start">Inicio</label>
+                        <input type="time" id="ev-start" required>
+                    </div>
+                    <div class="field">
+                        <label for="ev-end">Fin</label>
+                        <input type="time" id="ev-end" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="ev-location">Ubicación</label>
+                    <input type="text" id="ev-location" placeholder="Opcional">
+                </div>
+                <div class="field">
+                    <label for="ev-color">Categoría</label>
+                    <select id="ev-color">
+                        <option value="#4285f4">Trabajo</option>
+                        <option value="#33b679">Personal</option>
+                        <option value="#f4b400">Importante</option>
+                        <option value="#e67c73">Urgente</option>
+                        <option value="#7986cb">Otro</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel" class="btn-cancel">Cancelar</button>
+                    <button type="button" id="btn-delete-ev" class="btn-delete-ev hidden">Eliminar</button>
+                    <button type="submit" class="btn-save-ev">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
